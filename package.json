@@ -1,6 +1,6 @@
 {
   "name": "@xeokit/xeokit-bim-viewer",
-  "version": "2.7.1",
+  "version": "2.7.3",
   "type": "module",
   "description": "BIM viewer built on xeokit",
   "main": "dist/xeokit-bim-viewer.min.es.js",
@@ -70,7 +70,7 @@
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.7.2",
-    "@xeokit/xeokit-sdk": "^2.6.114",
+    "@xeokit/xeokit-sdk": "^2.6.115",
     "http-server": "^13.0.2"
   }
 }

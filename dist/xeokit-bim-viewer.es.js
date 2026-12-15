@@ -1,11 +1,11 @@
 /**
- * xeokit-sdk v2.6.114
- *  Commit: d4f9ada4083667c96090c473a6a48c704eb1971f
- *  Built: 2026-09-02T16:07:07.747Z
+ * xeokit-sdk v2.6.115
+ *  Commit: a0014da75cc494f5215106c1457f504bf8ca0b23
+ *  Built: 2026-12-15T09:44:40.239Z
  */
 
 if (typeof window !== 'undefined') {
-    window.__XEOKIT__ = { version: '2.6.114', commit: 'd4f9ada4083667c96090c473a6a48c704eb1971f', built: '2026-09-02T16:07:07.747Z' };
+    window.__XEOKIT__ = { version: '2.6.115', commit: 'a0014da75cc494f5215106c1457f504bf8ca0b23', built: '2026-12-15T09:44:40.239Z' };
 }
 
 /** @private */
@@ -19260,8 +19260,7 @@ const DrawShaderSource = function(meshDrawHash, programVariables, geometry, mate
                 src.push("alpha *= diffuseTexel.a;");
             }
 
-            src.push(`vec3 emissiveColor = ${((phongMaterial || metallicMaterial || specularMaterial) && materialEmissive) || "vec3(0.0)"};`);
-            (phongMaterial || metallicMaterial || specularMaterial) && emissiveMap && src.push(`emissiveColor = ${emissiveMap(texturePos)}.rgb;`);
+            src.push(`vec3 emissiveColor = ${((phongMaterial || metallicMaterial || specularMaterial) && emissiveMap) ? `${emissiveMap(texturePos)}.rgb` : (((phongMaterial || metallicMaterial || specularMaterial) && materialEmissive) || "vec3(0.0)")};`);
 
             if (hasNonAmbientLighting) {
 
@@ -35983,7 +35982,8 @@ class SceneModel extends Component {
         for (let i = 0, len = renderFlags.visibleLayers.length; i < len; i++) {
             const layer = this.layerList[renderFlags.visibleLayers[i]];
             const aabb = layer.getAABB();
-            if (((! testLayerCull) || testLayerCull(aabb)) && activeSectionPlanes.every(p => math.planeAABB3Intersect(p.dir, p.dist, aabb) >= 0)) {
+            // layer._renderers test skips un-finalize'd layers
+            if (layer._renderers && ((! testLayerCull) || testLayerCull(aabb)) && activeSectionPlanes.every(p => math.planeAABB3Intersect(p.dir, p.dist, aabb) >= 0)) {
                 cb(layer);
             }
         }
@@ -39138,7 +39138,7 @@ class Canvas extends Component {
 
         if (!this.gl) {
 
-            this.error('Failed to get a WebGL context');
+            this.error('\n  Failed to get a WebGL2 context.\n  Please visit https://get.webgl.org/webgl2 to make sure your browser supports WebGL2.');
 
             /**
              * Fired whenever the canvas failed to get a WebGL context, which probably means that WebGL
@@ -39146,6 +39146,8 @@ class Canvas extends Component {
              * @event webglContextFailed
              */
             this.fire("webglContextFailed", true, true);
+
+            throw new Error("Failed to get a WebGL2 context. Please visit https://get.webgl.org/webgl2 to make sure your browser supports WebGL2.");
         }
 
         // data-textures: avoid to re-bind same texture
@@ -43768,6 +43770,7 @@ class Ortho extends Component {
         this.scale = cfg.scale;
         this.near = cfg.near;
         this.far = cfg.far;
+        this.scaleAxis = cfg.scaleAxis ?? "max";
 
         this._onCanvasBoundary = this.scene.canvas.on("boundary", this._needUpdate, this);
     }
@@ -43791,7 +43794,7 @@ class Ortho extends Component {
         let top;
         let bottom;
 
-        if (boundaryWidth > boundaryHeight) {
+        if (this._scaleAxis === "x" || ((this._scaleAxis === "max") && (boundaryWidth > boundaryHeight))) {
             left = -halfSize;
             right = halfSize;
             top = halfSize / aspect;
@@ -43848,6 +43851,43 @@ class Ortho extends Component {
      */
     get scale() {
         return this._scale;
+    }
+
+    /**
+     * Sets Ortho's scale axis.
+     *
+     * If it's not set = max scale axis is enabled.
+     *
+     * Possible values:
+     *
+     * "max" = scale would be applied for longer dimension available (either horizontal or vertical),
+     *
+     * "x" = scale is applied in horizontal dimension,
+     *
+     * "y" = scale is applied in vertical dimension.
+     *
+     * @param {String} value New scale axis value.
+     */
+    set scaleAxis(value) {
+        if (value === "max" || value === "y" || value === "x") {
+            this._scaleAxis = value;
+        }
+        else {
+            console.error("Ortho.js Camera scaleAxis not recognized, setting to \"max\".");
+            this._scaleAxis = "max";
+        }
+
+        this._needUpdate(0);
+        this.fire("scaleAxis", this._scaleAxis);
+    }
+
+    /**
+     * Gets scale axis.
+     *
+     * @returns {String} Scale axis.
+     */
+    get scaleAxis() {
+        return this._scaleAxis;
     }
 
     /**
