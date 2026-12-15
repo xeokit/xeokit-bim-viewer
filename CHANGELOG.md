@@ -1,5 +1,14 @@
 ## xeokit-bim-viewer Changelog
 
+# [v2.7.3](https://github.com/xeokit/xeokit-bim-viewer/compare/v2.7.1...v2.7.3)
+
+### 15 Dec 2026
+
+-  Upgrade xeokit-sdk from 2.6.78 to 2.6.115
+-  Regenerate documentation with proper links
+-  Replace or remove outdated links in README.md
+-  Update LICENSE
+
 # [v2.5.1-beta-37](https://github.com/xeokit/xeokit-bim-viewer/compare/v2.5.1-beta-7...v2.5.1-beta-37)
 
 ## [2.7.1](https://github.com/xeokit/xeokit-bim-viewer/compare/v2.7.0...v2.7.1) (2025-06-19)

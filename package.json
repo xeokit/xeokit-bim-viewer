@@ -14,18 +14,11 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "rollup --config rollup.config.js && rollup --config rollup.dev.config.js && copyfiles -f locales/messages.js ./dist && copyfiles -f xeokit-bim-viewer.css ./dist",
     "docs": "./node_modules/.bin/esdoc && node docs/.scripts/fix-doc-links.js",
-    "serve": "http-server . -p 8080 ",
-    "changelog": "auto-changelog --commit-limit false --package --template changelog-template.hbs"
+    "serve": "http-server . -p 8080 "
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xeokit/xeokit-bim-viewer.git"
-  },
-  "auto-changelog": {
-    "output": "CHANGELOG.md",
-    "template": "keepachangelog",
-    "unreleased": true,
-    "commitLimit": false
   },
   "keywords": [
     "ifc-viewer",
@@ -60,7 +53,6 @@
     "@rollup/plugin-node-resolve": "^16.0.1",
     "@rollup/plugin-terser": "^0.4.4",
     "@rollup/plugin-url": "^8.0.2",
-    "auto-changelog": "^2.4.0",
     "autoprefixer": "^9.8.6",
     "copyfiles": "^2.4.1",
     "esdoc": "^1.1.0",
